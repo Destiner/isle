@@ -13,8 +13,8 @@ import Testing
 @testable import Isle
 
 struct PreferencesTests {
-    @Test func defaultModelIsSol6() {
-        #expect(Preferences().model == "openai/gpt-6-sol")
+    @Test func defaultModelIsSol6_2() {
+        #expect(Preferences().model == "openai/gpt-6.2-sol")
     }
 }
 
