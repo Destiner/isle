@@ -96,8 +96,7 @@ struct AgentEngine {
         systemPrompt: String,
         tools: [any Robo.Tool],
         cwd: String,
-        timeout: TimeInterval,
-        toolProviders: [any ToolProvider] = []
+        timeout: TimeInterval
     ) {
         let openRouter = OpenRouter(
             model, apiKey: apiKey, thinking: thinking, title: "isle")
@@ -105,13 +104,9 @@ struct AgentEngine {
             config: AgentConfig(
                 model: openRouter,
                 system: "\(systemPrompt)\n\n\(Harness.toolGuidance)",
-                toolProviders: [StaticToolProvider(Harness.tools() + tools)] + toolProviders,
+                toolProviders: [StaticToolProvider(Harness.tools() + tools)],
                 cwd: cwd,
-                // Generous on purpose. A browser flow chains a lot of small
-                // steps (navigate → read → click → read → type → …), and the
-                // old `codex exec` path had no step cap at all, so a tight limit
-                // here would fail requests that used to work. `timeout` is the
-                // real backstop; this only catches a model looping forever.
+                // The timeout bounds elapsed time; this cap stops repeated tool calls.
                 maxIterations: 48))
         self.timeout = timeout
     }

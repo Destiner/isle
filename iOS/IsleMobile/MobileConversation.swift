@@ -215,8 +215,6 @@ final class MobileConversation: ObservableObject {
                 ("envelope", "Checking mail…")
             } else if name.contains("place") || name.contains("travel") {
                 ("map", "Checking Apple Maps…")
-            } else if name.hasPrefix("browser") {
-                ("safari", "Browsing…")
             } else {
                 ("wrench.and.screwdriver", "Working…")
             }

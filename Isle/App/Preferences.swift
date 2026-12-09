@@ -42,8 +42,7 @@ struct Preferences {
     // MARK: - Model
 
     /// Reasoning effort for the turn. Low favors snappy Q&A over deliberation;
-    /// raise for harder tasks that need to discover and chain tools (e.g.
-    /// multi-step browser flows).
+    /// raise for harder tasks that need to discover and chain tools.
     var thinking: ThinkingLevel = .low
 
     /// The model Isle runs, as an OpenRouter `author/slug`.
@@ -61,14 +60,7 @@ struct Preferences {
         - Get straight to the point. Skip preamble, caveats, and restating the question.
         - You can act on this Mac when asked — open apps, files, or folders, run quick \
         commands — then confirm in a few words.
-        - To browse the web, use the safari_* tools rather than shell commands. They use \
-        Apple's Safari MCP server in an agent-controlled Safari window. Start with \
-        safari_navigate_to_url before listing or creating tabs; read with safari_get_page_content \
-        and interact with safari_page_interactions. Use the discovered tool schemas. \
-        If a page needs the user (e.g. sign-in or CAPTCHA), tell them what to do in Safari \
-        and wait for their next message. Do not assume access to their everyday Safari \
-        tabs, AutoFill, or Chrome logins. If only safari_status is available, call it \
-        and explain the setup needed; do not fall back to shell-based browser automation.
+        - Use web_search for web lookups. Do not automate a browser through shell commands.
         - You can also use Isle's personal-app tools when asked: reminders, Calendar, Apple \
         Notes, Mail, Music, and Apple Maps. Use the relevant MCP tool directly; don't say you \
         lack access unless a tool call actually fails. For Calendar, Notes, Music, or places, \
@@ -80,8 +72,7 @@ struct Preferences {
 
     /// Hard cap on a single turn. If it hasn't finished within this, Isle
     /// cancels the turn and surfaces a timeout rather than leaving the pill
-    /// stuck on "thinking" forever. Generous on purpose: normal quick Q&A
-    /// finishes in seconds, but a browser flow can legitimately run for minutes.
+    /// stuck on "thinking" forever.
     var turnTimeout: TimeInterval = 10 * 60
 
     // MARK: - Tools
@@ -124,13 +115,4 @@ struct Preferences {
     /// Expose Apple Maps place search and travel-time estimates. Location
     /// access is requested lazily only for nearby search or a current-location ETA.
     var enableMapTools: Bool = true
-
-    /// Discover Apple's native Safari MCP tools on the first turn, not at launch.
-    /// A missing or disabled server leaves normal chat and personal tools usable.
-    var enableBrowserTools: Bool = true
-
-    /// Safari 27+; for Technology Preview 247+, use its bundled safaridriver at
-    /// /Applications/Safari Technology Preview.app/Contents/MacOS/safaridriver.
-    /// Remote automation and external agents must be enabled in Safari settings.
-    var safariDriverPath: String = "/usr/bin/safaridriver"
 }

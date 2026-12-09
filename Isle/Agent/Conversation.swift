@@ -53,9 +53,7 @@ final class Conversation {
             systemPrompt: preferences.systemPrompt,
             tools: tools,
             cwd: workDir.path,
-            timeout: preferences.turnTimeout,
-            toolProviders: preferences.enableBrowserTools
-                ? [SafariToolProvider(executable: preferences.safariDriverPath)] : [])
+            timeout: preferences.turnTimeout)
         engine = built
         return built
     }
@@ -91,7 +89,7 @@ final class Conversation {
             return
         }
 
-        // Join the old turn's MCP cleanup before reusing its provider connection.
+        // Let cancelled tools finish before starting the next turn.
         let previous = running
         previous?.cancel()
 

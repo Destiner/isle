@@ -55,7 +55,6 @@ enum ToolPresentation {
         default:
             // MCP tools without a bespoke label — match the provider family, else
             // a neutral fallback.
-            if name.hasPrefix("safari_") { return ("safari", "Browsing…") }
             if name.contains("reminder") { return ("checklist", "Checking reminders…") }
             if name.contains("calendar") || name.contains("event") { return ("calendar", "Checking your calendar…") }
             if name.contains("note") { return ("note.text", "Checking your notes…") }
