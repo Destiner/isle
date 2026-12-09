@@ -53,7 +53,9 @@ final class Conversation {
             systemPrompt: preferences.systemPrompt,
             tools: tools,
             cwd: workDir.path,
-            timeout: preferences.turnTimeout)
+            timeout: preferences.turnTimeout,
+            toolProviders: preferences.enableBrowserTools
+                ? [SafariToolProvider(executable: preferences.safariDriverPath)] : [])
         engine = built
         return built
     }
@@ -89,13 +91,16 @@ final class Conversation {
             return
         }
 
-        // A second request supersedes the one in flight rather than racing it.
-        running?.cancel()
+        // Join the old turn's MCP cleanup before reusing its provider connection.
+        let previous = running
+        previous?.cancel()
 
         let replayed = history
         let model = preferences.model
         let thinking = preferences.thinking.rawValue
         running = Task { [weak self] in
+            await previous?.value
+            guard !Task.isCancelled else { return }
             let started = Date()
             let elapsedMs = { Int(Date().timeIntervalSince(started) * 1000) }
             do {
@@ -106,7 +111,7 @@ final class Conversation {
                 let answer = try await engine.send(
                     prompt, history: replayed,
                     onTool: { [weak self] event in
-                        Task { @MainActor in self?.onToolEvent?(event) }
+                        Task { @MainActor [weak self] in self?.onToolEvent?(event) }
                     })
                 guard let self, !Task.isCancelled else { return }
                 self.history.append(Turn(role: .user, text: prompt))
@@ -126,7 +131,7 @@ final class Conversation {
     /// Forgets the conversation so the next request starts a fresh context.
     func clearHistory() {
         running?.cancel()
-        running = nil
+        // Retain the task so an immediate new turn can await its cleanup.
         history.removeAll()
         Log.endConversation()
     }

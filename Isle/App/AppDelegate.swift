@@ -38,11 +38,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         music: preferences.enableMusicTools ? MusicTools(service: MusicService()) : nil,
         mail: preferences.enableMailTools
             ? MailTools(service: MailService(provider: preferences.makeMailProvider())) : nil,
-        browser: preferences.enableBrowserTools
-            ? BrowserTools(
-                service: BrowserService(
-                    port: preferences.chromeDebuggingPort,
-                    headless: preferences.chromeHeadless)) : nil,
         maps: preferences.enableMapTools ? MapTools(service: MapService()) : nil)
 
     // The conversation is cleared after the pill sits closed past

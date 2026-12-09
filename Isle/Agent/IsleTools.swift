@@ -22,7 +22,6 @@ protocol IsleToolSurface: Sendable {
 
 extension NotesTools: IsleToolSurface {}
 extension MusicTools: IsleToolSurface {}
-extension BrowserTools: IsleToolSurface {}
 extension MapTools: IsleToolSurface {}
 
 extension IsleToolSurface {
@@ -50,7 +49,6 @@ enum IsleToolSet {
         var notes: NotesTools?
         var music: MusicTools?
         var mail: MailTools?
-        var browser: BrowserTools?
         var maps: MapTools?
     }
 
@@ -61,7 +59,6 @@ enum IsleToolSet {
         if let value = providers.notes { tools += value.agentTools() }
         if let value = providers.music { tools += value.agentTools() }
         if let value = providers.mail { tools += value.agentTools() }
-        if let value = providers.browser { tools += value.agentTools() }
         if let value = providers.maps { tools += value.agentTools() }
         return tools
     }

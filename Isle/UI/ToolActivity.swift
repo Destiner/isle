@@ -52,18 +52,16 @@ enum ToolPresentation {
             return ("map", "Searching places…")
         case "estimate_travel_time":
             return ("map", "Checking travel time…")
-        case "browser_navigate":
-            return ("safari", "Browsing…")
         default:
             // MCP tools without a bespoke label — match the provider family, else
             // a neutral fallback.
+            if name.hasPrefix("safari_") { return ("safari", "Browsing…") }
             if name.contains("reminder") { return ("checklist", "Checking reminders…") }
             if name.contains("calendar") || name.contains("event") { return ("calendar", "Checking your calendar…") }
             if name.contains("note") { return ("note.text", "Checking your notes…") }
             if name.contains("music") { return ("music.note", "Checking Music…") }
             if name.contains("mail") || name.contains("email") { return ("envelope", "Checking mail…") }
             if name.contains("place") || name.contains("travel") { return ("map", "Checking Apple Maps…") }
-            if name.hasPrefix("browser") { return ("safari", "Browsing…") }
             return ("wrench.and.screwdriver", "Working…")
         }
     }

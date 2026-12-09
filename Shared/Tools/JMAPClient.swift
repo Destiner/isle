@@ -6,9 +6,8 @@
 import Foundation
 
 /// Minimal JMAP transport over `URLSession` — session discovery plus the single
-/// `methodCalls` POST endpoint. Same "speak the protocol directly, bundle nothing"
-/// approach as `CDPClient`: JMAP is just JSON over HTTPS, so there's no SDK, only a
-/// bearer token and two request shapes.
+/// `methodCalls` POST endpoint. JMAP is just JSON over HTTPS, so there's no SDK,
+/// only a bearer token and two request shapes.
 ///
 /// An `actor` so the discovered `Session` is fetched once and cached without a data
 /// race. Request/response bodies cross the boundary as `Data` (Sendable) — the

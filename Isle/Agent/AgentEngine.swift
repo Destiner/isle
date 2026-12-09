@@ -96,7 +96,8 @@ struct AgentEngine {
         systemPrompt: String,
         tools: [any Robo.Tool],
         cwd: String,
-        timeout: TimeInterval
+        timeout: TimeInterval,
+        toolProviders: [any ToolProvider] = []
     ) {
         let openRouter = OpenRouter(
             model, apiKey: apiKey, thinking: thinking, title: "isle")
@@ -104,7 +105,7 @@ struct AgentEngine {
             config: AgentConfig(
                 model: openRouter,
                 system: "\(systemPrompt)\n\n\(Harness.toolGuidance)",
-                toolProviders: [StaticToolProvider(Harness.tools() + tools)],
+                toolProviders: [StaticToolProvider(Harness.tools() + tools)] + toolProviders,
                 cwd: cwd,
                 // Generous on purpose. A browser flow chains a lot of small
                 // steps (navigate → read → click → read → type → …), and the

@@ -11,12 +11,26 @@ public enum MCPBridge {
     /// model. Non-text parts are described rather than dropped, so the model can
     /// tell that something came back.
     public static func text(from content: [MCP.Tool.Content]) -> String {
+        text(from: content, temporaryDirectory: FileManager.default.temporaryDirectory)
+    }
+
+    static func text(from content: [MCP.Tool.Content], temporaryDirectory: URL) -> String {
         content.compactMap { item -> String? in
             switch item {
             case .text(let text, _, _):
                 return text
-            case .image(_, let mimeType, _, _):
-                return "(image: \(mimeType))"
+            case .image(let data, let mimeType, _, _):
+                guard let decoded = Data(base64Encoded: data) else {
+                    return "(image: \(mimeType); invalid base64 data)"
+                }
+                let url = temporaryDirectory.appendingPathComponent(
+                    "robo-image-\(UUID().uuidString)")
+                do {
+                    try decoded.write(to: url, options: .withoutOverwriting)
+                    return "(image: \(mimeType); path: \(url.path))"
+                } catch {
+                    return "(image: \(mimeType); could not save image)"
+                }
             case .audio(_, let mimeType, _, _):
                 return "(audio: \(mimeType))"
             case .resource(let resource, _, _):
@@ -42,9 +56,10 @@ public enum MCPBridge {
     /// agent tool.
     public static func tool(
         _ declaration: MCP.Tool,
-        invoke: @escaping @Sendable ([String: MCP.Value]) async -> (
-            content: [MCP.Tool.Content], isError: Bool?
-        )
+        invoke:
+            @escaping @Sendable ([String: MCP.Value]) async -> (
+                content: [MCP.Tool.Content], isError: Bool?
+            )
     ) -> any Tool {
         BasicTool(
             name: declaration.name,

@@ -61,11 +61,14 @@ struct Preferences {
         - Get straight to the point. Skip preamble, caveats, and restating the question.
         - You can act on this Mac when asked — open apps, files, or folders, run quick \
         commands — then confirm in a few words.
-        - To browse the web, use your browser tools rather than shell commands; they drive \
-        a real Chrome: browser_navigate, browser_read, browser_click, browser_type, \
-        browser_evaluate, browser_screenshot, browser_show, browser_hide. You can fully \
-        interact with pages — click, type, submit. Call browser_show when a page needs the \
-        user — e.g. to sign in.
+        - To browse the web, use the safari_* tools rather than shell commands. They use \
+        Apple's Safari MCP server in an agent-controlled Safari window. Start with \
+        safari_navigate_to_url before listing or creating tabs; read with safari_get_page_content \
+        and interact with safari_page_interactions. Use the discovered tool schemas. \
+        If a page needs the user (e.g. sign-in or CAPTCHA), tell them what to do in Safari \
+        and wait for their next message. Do not assume access to their everyday Safari \
+        tabs, AutoFill, or Chrome logins. If only safari_status is available, call it \
+        and explain the setup needed; do not fall back to shell-based browser automation.
         - You can also use Isle's personal-app tools when asked: reminders, Calendar, Apple \
         Notes, Mail, Music, and Apple Maps. Use the relevant MCP tool directly; don't say you \
         lack access unless a tool call actually fails. For Calendar, Notes, Music, or places, \
@@ -122,21 +125,12 @@ struct Preferences {
     /// access is requested lazily only for nearby search or a current-location ETA.
     var enableMapTools: Bool = true
 
-    /// Expose Isle's browser tools (navigate/read/click/type/evaluate/screenshot).
-    /// Drives the user's installed Chrome over CDP — no
-    /// bundled browser — launching it lazily on first use against a dedicated,
-    /// persistent profile under Isle's Application Support (`chrome-profile`), so
-    /// automation logins survive across runs without touching everyday browsing.
+    /// Discover Apple's native Safari MCP tools on the first turn, not at launch.
+    /// A missing or disabled server leaves normal chat and personal tools usable.
     var enableBrowserTools: Bool = true
 
-    /// Remote-debugging port Isle opens Chrome on (and attaches CDP to) on `127.0.0.1`.
-    var chromeDebuggingPort: Int = 9222
-
-    /// Launch the automation Chrome headless (`--headless=new`) — a real Chrome that
-    /// shares the same persistent profile (cookies/logins survive) but paints no
-    /// window, so it doesn't pop up on the user's screen. Caveat: a headless window
-    /// can't be signed into interactively, so auth-gated sites need one headed launch
-    /// (`chromeHeadless = false`) to establish the session first; headless then reuses
-    /// it. Public pages work headless immediately.
-    var chromeHeadless: Bool = true
+    /// Safari 27+; for Technology Preview 247+, use its bundled safaridriver at
+    /// /Applications/Safari Technology Preview.app/Contents/MacOS/safaridriver.
+    /// Remote automation and external agents must be enabled in Safari settings.
+    var safariDriverPath: String = "/usr/bin/safaridriver"
 }
